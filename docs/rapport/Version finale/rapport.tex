@@ -3,16 +3,18 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{spconf,amsmath,amssymb,graphicx}
+\usepackage{float} 
 
-\title{Transfert interlinguistique zéro-shot de la reconnaissance des émotions vocales}
+\title{Transfert interlinguistique zero-shot de la reconnaissance des émotions vocales}
 \name{Maé-li Moncion, Yasser Al Yahiaoui, Ibrahim Rabah Hadj-Arab}
 \address{Université Laval\\Faculté des sciences et de génie\\ Québec, Canada}
 
+\raggedbottom
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Les systèmes de reconnaissance des émotions dans la voix sont principalement entraînés en anglais. Nous cherchons à savoir si un modèle entraîné uniquement sur de l'anglais reconnaît facilement les émotions dans les langues qui ressemblent à l'anglais. Nous ajustons finement WavLM Base+, un modèle de parole auto-supervisé préentraîné sur 94\,000 heures d'anglais, pour classer quatre émotions (colère, joie, tristesse, neutre). L'entraînement utilise deux corpus anglais d'émotions jouées, CREMA-D et RAVDESS, séparés par locuteur. Nous l'évaluons ensuite en zero-shot, sans aucune donnée de la langue cible, sur neuf corpus de la collection CAMEO : anglais, français, allemand, italien, espagnol, polonais, russe et bengali. Le modèle atteint 85,1\,\% d'exactitude non pondérée (UA) sur des locuteurs anglais jamais vus. Il reste au-dessus du hasard (25\,\%) dans toutes les langues, de 40,1\,\% (espagnol) à 77,6\,\% (allemand). Cependant, la performance ne suit pas la proximité linguistique avec l'anglais : un corpus anglais jamais vu n'obtient que 62,6\,\%, ce qui suggère que les effets de corpus et de locuteur pèsent autant que la langue. Le transfert échoue surtout sur la classe neutre, et la colère est souvent confondue avec la joie.
+Les systèmes de reconnaissance des émotions dans la voix sont principalement entraînés en anglais. Nous cherchons à savoir si un modèle entraîné uniquement sur de l'anglais reconnaît plus facilement les émotions dans les langues qui ressemblent à l'anglais. Nous ajustons finement WavLM Base+, un modèle de parole auto-supervisé préentraîné sur 94\,000 heures d'anglais, pour classer quatre émotions (colère, joie, tristesse, neutre). L'entraînement utilise deux corpus anglais d'émotions jouées, CREMA-D et RAVDESS, séparés par locuteur. Nous l'évaluons ensuite en zero-shot, sans aucune donnée de la langue cible, sur neuf corpus de la collection CAMEO : anglais, français, allemand, italien, espagnol, polonais, russe et bengali. Le modèle atteint 85,1\,\% d'exactitude non pondérée (UA) sur des locuteurs anglais jamais vus. Il reste au-dessus du hasard (25\,\%) dans toutes les langues, de 40,1\,\% (espagnol) à 77,6\,\% (allemand). Cependant, la performance ne suit pas la proximité linguistique avec l'anglais : un corpus anglais jamais vu n'obtient que 62,6\,\%, ce qui suggère que les effets de corpus et de locuteur pèsent autant que la langue. Le transfert échoue surtout sur la classe neutre, et la colère est souvent confondue avec la joie.
 \end{abstract}
 
 \section{Introduction}
@@ -28,12 +30,12 @@ Nous posons la question suivante : \emph{un modèle entraîné uniquement sur de
 \end{itemize}
 Nous évaluons un modèle WavLM Base+ ajusté en anglais sur neuf corpus CAMEO~\cite{christop2025} en huit langues. Nous montrons qu'un changement de corpus coûte à lui seul plus de 20 points d'UA, et que le transfert échoue surtout sur la classe «~neutre~».
 
-\section{Related Work}
+\section{Travaux connexes}
 \label{sec:related}
 
-Les modèles de parole auto-supervisés dominent la SER : un simple classifieur sur wav2vec~2.0 dépasse l'état de l'art~\cite{pepino2021}, et WavLM~\cite{chen2022} y ajoute un préentraînement par débruitage. Ces résultats sont toutefois obtenus intra-corpus : dès que les acteurs, l'enregistrement ou la langue changent, la performance chute, et les solutions proposées (adaptation de domaine) exigent des données cibles~\cite{zhang2021crosscorpus}. D'Asaro et al.~\cite{dasaro2024} montrent qu'un wav2vec~2.0 préentraîné en anglais représente bien les émotions d'autres langues, mais entraînent le classifieur dans chaque langue ; CAMEO~\cite{christop2025} évalue aussi corpus par corpus. Nous testons plutôt le transfert zéro-shot depuis l'anglais. Enfin, les émotions vocales sont reconnues entre cultures, mais moins quand la langue s'éloigne~\cite{scherer2001}, et chaque émotion a un profil acoustique propre~\cite{banse1996}, ce qui motive notre analyse des spectrogrammes.
+Les modèles de parole auto-supervisés dominent la SER : un simple classifieur sur wav2vec~2.0 dépasse l'état de l'art~\cite{pepino2021}, et WavLM~\cite{chen2022} y ajoute un préentraînement par débruitage. Ces résultats sont toutefois obtenus intra-corpus : dès que les acteurs, l'enregistrement ou la langue changent, la performance chute, et les solutions proposées (adaptation de domaine) exigent des données cibles~\cite{zhang2021crosscorpus}. D'Asaro et al.~\cite{dasaro2024} montrent qu'un wav2vec~2.0 préentraîné en anglais représente bien les émotions d'autres langues, mais entraînent le classifieur dans chaque langue ; CAMEO~\cite{christop2025} évalue aussi corpus par corpus. Nous testons plutôt le transfert zero-shot depuis l'anglais. Enfin, les émotions vocales sont reconnues entre cultures, mais moins quand la langue s'éloigne~\cite{scherer2001}, et chaque émotion a un profil acoustique propre~\cite{banse1996}, ce qui motive notre analyse des spectrogrammes.
 
-\section{Methodology}
+\section{Méthodologie}
 \label{sec:method}
 
 \subsection{Tâche et mesure}
@@ -52,7 +54,19 @@ Nous utilisons WavLM Base+~\cite{chen2022} (95~M de paramètres), préentraîné
 \subsection{Protocole d'évaluation}
 Le modèle est choisi uniquement sur l'UA de validation anglaise, puis appliqué tel quel à chaque ensemble de test. Pour chaque langue, l'intervalle de confiance à 95\,\% de l'UA est estimé par \emph{bootstrap} (1\,000 tirages des clips).
 
-\begin{table}[t]
+
+
+\subsection{Analyse de l'espace de représentation}
+Pour comprendre où le modèle range les émotions de chaque langue, nous prenons, pour chaque clip, le vecteur de 256 dimensions envoyé à la couche de classification. Afin de limiter le coût de l'ISOMAP, nous gardons un maximum de 100 clips par corpus et par émotion, ce qui correspond à environ 3\,760 points. Nous projetons ensuite ces vecteurs avec une PCA et un ISOMAP. La PCA est calculée sur l'anglais interne seulement, puis les autres langues sont projetées dessus. L'ISOMAP est calculé sur toutes les langues ensemble. Nous avons choisi un k=10 plus proches voisins (après des tests sur 5, 10, 30 et 100 voisins). Nous calculons ensuite les distances géodésiques par plus courts chemins, puis une MDS classique. Pour ne pas avoir de déformation en 2D, nous calculons deux mesures dans l'espace complet. La \emph{silhouette} indique si les émotions d'une langue forment des groupes distincts ou non. Le \emph{décalage} d'une langue L mesure à quelle distance ses émotions tombent de leur position en anglais :
+\begin{equation}
+d_L = \frac{1}{|E_L|} \sum_{e \in E_L} \frac{\lVert \mu_{L,e} - \mu_{\mathrm{EN},e} \rVert}{\sigma_{\mathrm{EN}}},
+\end{equation}
+où $\mu_{L,e}$ est le centroïde de l'émotion $e$ dans la langue $L$, et $\sigma_{\mathrm{EN}}$ la dispersion de l'anglais interne. Nous relions finalement ces mesures à l'UA par la corrélation de Spearman (n=8, l'anglais interne servant de référence).
+
+\subsection{Analyse des spectrogrammes}
+Pour savoir sur quels indices repose le transfert, nous calculons pour chaque clip (au plus 200 par corpus et émotion) un spectrogramme mel et neuf descripteurs normalisés par locuteur : F0 (YIN), énergie, centroïde spectral, effort vocal (énergie 1--5~kHz / 0--1~kHz), débit, etc. La \emph{signature} d'un corpus regroupe les profils moyens de la colère, de la joie et de la tristesse ; sa similarité cosinus avec l'anglais donne une distance acoustique indépendante du modèle. Une régression logistique sur ces descripteurs, entraînée sur l'anglais avec le même protocole, sert de référence.
+
+\begin{table}[H]
 \caption{UA de test par langue (\%), triée. Loc. : nombre de locuteurs. IC : intervalle de confiance à 95\,\%. N$\to$C : clips neutres classés «~colère~» (\%).}
 \label{tab:ua}
 \centering
@@ -75,17 +89,7 @@ espagnol (MESD) & 1 & 40,1 & [37,6 ; 42,9] & 4,9 \\
 \end{tabular}
 \end{table}
 
-\subsection{Analyse de l'espace de représentation}
-Pour comprendre où le modèle range les émotions de chaque langue, nous prenons, pour chaque clip, le vecteur de 256 dimensions envoyé à la couche de classification. Afin de limiter le coût de l'ISOMAP, nous gardons un maximum de 100 clips par corpus et par émotion, ce qui correspond à environ 3\,760 points. Nous projetons ensuite ces vecteurs avec une PCA et un ISOMAP. La PCA est calculée sur l'anglais interne seulement, puis les autres langues sont projetées dessus. L'ISOMAP est calculé sur toutes les langues ensemble. Nous avons choisi un k=10 plus proches voisins (après des tests sur 5, 10, 30 et 100 voisins). Nous calculons ensuite les distances géodésiques par plus courts chemins, puis une MDS classique. Pour ne pas avoir de déformation en 2D, nous calculons deux mesures dans l'espace complet. La \emph{silhouette} indique si les émotions d'une langue forment des groupes distincts ou non. Le \emph{décalage} d'une langue L mesure à quelle distance ses émotions tombent de leur position en anglais :
-\begin{equation}
-d_L = \frac{1}{|E_L|} \sum_{e \in E_L} \frac{\lVert \mu_{L,e} - \mu_{\mathrm{EN},e} \rVert}{\sigma_{\mathrm{EN}}},
-\end{equation}
-où L,e est le centroïde de l'émotion e dans la langue L, et EN la dispersion de l'anglais interne. Nous relions finalement ces mesures à l'UA par la corrélation de Spearman (n=8, l'anglais interne servant de référence).
-
-\subsection{Analyse des spectrogrammes}
-Pour savoir sur quels indices repose le transfert, nous calculons pour chaque clip (au plus 200 par corpus et émotion) un spectrogramme mel et neuf descripteurs normalisés par locuteur : F0 (YIN), énergie, centroïde spectral, effort vocal (énergie 1--5~kHz / 0--1~kHz), débit, etc. La \emph{signature} d'un corpus regroupe les profils moyens de la colère, de la joie et de la tristesse ; sa similarité cosinus avec l'anglais donne une distance acoustique indépendante du modèle. Une régression logistique sur ces descripteurs, entraînée sur l'anglais avec le même protocole, sert de référence.
-
-\section{Experiments}
+\section{Expériences}
 \label{sec:exp}
 
 \subsection{Ajustement fin}
@@ -99,16 +103,16 @@ Les matrices de confusion montrent deux tendances. La classe «~neutre~» se tra
 
 \subsection{Espace de représentation}
 La Fig.~\ref{fig:isomap} présente l'ISOMAP de trois langues. En anglais interne, les quatre émotions forment des groupes bien séparés. En allemand, la colère garde à peu près sa position, mais la région du neutre anglais est presque vide. Enfin, on observe que les clips neutres pour l'espagnol tombent plutôt sur la joie et la tristesse. La PCA en trois dimensions donne le même constat ce qui démontre que le neutre est donc l'émotion qui se transfère le moins bien.
-On observe également que toutes les langues sont décalées par rapport à l'anglais à des degrés différents (Fig.~\ref{fig:geometrie}). Ce décalage correspond au \emph{domain shift} décrit par Zhang et al.~\cite{zhang2021crosscorpus}. L'allemand est le plus proche ($d = 0{,}30$) et ses émotions sont aussi séparées en groupe qu'en anglais (silhouette de 0,55). L'espagnol (0,82) et le russe (0,76) sont les plus éloignés avec des silhouettes négatives. Ainsi, on en conclu que plus une langue est décalée, plus son UA est faible (($\rho = -0{,}98$, $p < 0{,}001$) ... ($\rho = 0{,}98$)), et plus ses émotions sont séparées, plus son UA est élevée (=0,98). Ces corrélations restent indicatives puisqu'elles se basent uniquement sur les huit langues choisies et testées dans ce projet. Enfin, le corpus anglais eNTERFACE est lui aussi décalé (0,42) ce qui indique qu'un changement de corpus suffit donc à produire un décalage et cela même sans changer de langue.
+On observe également que toutes les langues sont décalées par rapport à l'anglais à des degrés différents (Fig.~\ref{fig:geometrie}). Ce décalage correspond au \emph{domain shift} décrit par Zhang et al.~\cite{zhang2021crosscorpus}. L'allemand est le plus proche ($d = 0{,}30$) et ses émotions sont aussi séparées en groupe qu'en anglais (silhouette de 0,55). L'espagnol (0,82) et le russe (0,76) sont les plus éloignés avec des silhouettes négatives. Ainsi, plus une langue est décalée, plus son UA est faible ($\rho = -0{,}98$, $p < 0{,}001$), et plus ses émotions sont séparées, plus son UA est élevée ($\rho = 0{,}98$, $p < 0{,}001$).  Ces corrélations restent indicatives puisqu'elles se basent uniquement sur les huit langues choisies et testées dans ce projet. Enfin, le corpus anglais eNTERFACE est lui aussi décalé (0,42) ce qui indique qu'un changement de corpus suffit donc à produire un décalage et cela même sans changer de langue.
 
-\begin{figure}[t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\columnwidth]{fig_isomap.png}
   \caption{ISOMAP ($k = 10$) des vecteurs du modèle, colorés par émotion réelle. Les points gris représentent l'anglais interne.}
   \label{fig:isomap}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\columnwidth]{fig_geometrie_ua.png}
   \caption{UA de chaque langue en fonction de la silhouette des émotions (gauche) et du décalage par rapport à l'anglais (droite).}
@@ -130,8 +134,9 @@ La colère se distingue par une voix tendue ($\approx -7$~dB sous 250~Hz, $+2$~d
 \section{Conclusion}
 \label{sec:conclusion}
 
-Ce travail consistait à déterminer si un modèle de reconnaissance des émotions entraîné sur l'anglais se transfèrait aussi à d'autres langues sans aucune donnée cible (zéro-shot). Ce qui a été conclu des observations est que le transfert fonctionne, mais avec une certaine perte. En fait, le modèle dépasse le hasard dans toutes les langues que nous avons testé, ce qui confirme l'hypothèse 1 que nous avons posée, mais l'UA passe de 85,1\,\% sur l'anglais d'entraînement à 63\,\% sur un autre corpus anglais, et varie de 40\,\% à 78\,\% dans les autres langues. Une partie de cette baisse est donc due au changement de corpus uniquement. Également, la ressemblance acoustique avec l'anglais prédit mal la performance, cela fait en sorte que notre hypothèse 2 n'est pas soutenue. Par contre, il a été remarqué que plus une langue est décalée par rapport à l'anglais dans l'espace de représentation du modèle, plus son UA est faible ($\rho = -0{,}98$). Ce lien reste indicatif cela-dit, puisqu'il ne porte que sur huit langues. Pour l'hypothèse 3, celle-ci est confirmée, c'est 12,7\,\% des clips neutres allemands qui sont classés comme colère, versus 2,4\,\% dans les autres langues. Cependant, cette confusion ne s'explique pas par les indices acoustiques.
-Finalement, la principale limite de cette étude est que chaque langue provient d'un seul corpus, ce qui empêche de séparer l'effet de la langue de celui des conditions d'enregistrement. Le corpus allemand n'a en fait qu'un seul locuteur. Des travaux futurs pourraient utiliser plusieurs corpus par langue, et appliquer les méthodes proposées par Zhang et al.~\cite{zhang2021crosscorpus}, comme la normalisation par corpus ou l'adaptation de domaine, pour réduire le décalage observé.
+Ce travail visait à déterminer si un modèle de reconnaissance des émotions entraîné sur l'anglais se transfère à d'autres langues sans aucune donnée cible (\emph{zero-shot}). Le transfert fonctionne, mais avec une perte importante. Le modèle dépasse le hasard dans toutes les langues testées, ce qui confirme l'hypothèse~1. Toutefois, l'UA passe de 85,1\,\% sur l'anglais d'entraînement à 63\,\% sur un autre corpus anglais, et varie de 40\,\% à 78\,\% dans les autres langues : une partie de cette baisse est donc due au seul changement de corpus. La ressemblance acoustique avec l'anglais prédit mal la performance, de sorte que l'hypothèse~2 n'est pas soutenue. En revanche, plus une langue est décalée par rapport à l'anglais dans l'espace de représentation du modèle, plus son UA est faible ($\rho = -0{,}98$), un lien qui reste indicatif puisqu'il ne porte que sur huit langues. L'hypothèse~3 est soutenue statistiquement : 12,7\,\% des clips neutres allemands sont classés «~colère~», contre 2,4\,\% dans les autres langues. Cette confusion ne s'explique toutefois pas par les indices acoustiques, et elle repose sur un seul locuteur.
+
+La principale limite de cette étude est que chaque langue ne provient que d'un ou deux corpus, ce qui empêche de séparer l'effet de la langue de celui des conditions d'enregistrement. De plus, trois corpus (allemand, espagnol et russe) n'ont qu'un seul locuteur. Des travaux futurs pourraient utiliser plusieurs corpus par langue et appliquer les méthodes proposées par Zhang et al.~\cite{zhang2021crosscorpus}, comme la normalisation par corpus ou l'adaptation de domaine, pour réduire le décalage observé.
 
 \bibliographystyle{IEEEbib}
 \bibliography{strings,refs}
